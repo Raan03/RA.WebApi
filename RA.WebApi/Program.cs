@@ -1,6 +1,8 @@
 
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using RA.WebApi.Data;
+using RA.WebApi.Models;
 using Scalar.AspNetCore;
 using System.Reflection.Metadata;
 
@@ -20,12 +22,27 @@ namespace RA.WebApi
                 options =>
                 {
                     options.UseNpgsql(connectionString: builder.Configuration.GetConnectionString("DefaultConnection"));
+                    options.EnableSensitiveDataLogging();
+                    options.EnableDetailedErrors();
 
-                    if (builder.Environment.IsDevelopment())
+                    options.UseSeeding((context, _) =>
                     {
-                        options.EnableSensitiveDataLogging();
-                        options.EnableDetailedErrors();
-                    }
+                        var items = context.Set<TaskerItem>().Any();
+
+                        if (!items)
+                        {
+                            context.Set<TaskerItem>().AddRange(
+                                new TaskerItem { Name = "Task 1", IsCompleted = true , UserId = "user1" },
+                                new TaskerItem { Name = "Task 2", IsCompleted = false , UserId = "user1" },
+                                new TaskerItem { Name = "Task 3", IsCompleted = true , UserId = "user1" },
+
+                                new TaskerItem { Name = "Task 1", IsCompleted = true, UserId = "user2" },
+                                new TaskerItem { Name = "Task 2", IsCompleted = false, UserId = "user2" },
+                                new TaskerItem { Name = "Task 3", IsCompleted = true, UserId = "user2" }
+                            );
+                            context.SaveChanges();
+                        }
+                    });
                 });
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi("v1", options =>
