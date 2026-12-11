@@ -103,7 +103,7 @@ public class TaskerItemsController : ControllerBase
         _context.TaskerItems.Add(taskerItem);
         await _context.SaveChangesAsync(cancellationToken);
 
-        return CreatedAtAction("GetTaskerItem", new { id = taskerItem.Id }, taskeritemDto);
+        return CreatedAtAction("GetTaskerItem", new { id = taskerItem.Id }, taskerItem.ToDto());
     }
 
     // DELETE: api/TaskerItem/5
@@ -124,6 +124,6 @@ public class TaskerItemsController : ControllerBase
 
     private bool TaskerItemExists(int? id)
     {
-        return _context.TaskerItems.Any(e => e.Id == id);
+        return _context.TaskerItems.Any(e => e.Id == id && e.UserId == _userId);
     }
 }

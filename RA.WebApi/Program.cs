@@ -60,14 +60,34 @@ namespace RA.WebApi
                 });
             });
 
+            builder.Services.AddAuthorization();
+            builder.Services.AddIdentityApiEndpoints<IdentityUser>(opt => opt.SignIn.RequireConfirmedAccount = false)
+                .AddRoles<IdentityRole>()
+                .AddEntityFrameworkStores<ApplicationDbContext>();
+
+            builder.Services.AddCors(opt => opt.AddDefaultPolicy(policy => policy.AllowAnyHeader().AllowAnyMethod().AllowAnyOrigin()));
+
             var app = builder.Build();
+
+            app.UseCors();
+            app.MapIdentityApi<IdentityUser>();
 
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
                 app.MapOpenApi("/openapi/v1.json");
 
-                app.MapScalarApiReference();
+                app.MapScalarApiReference(options =>
+                {
+                    options
+                       .AddPreferredSecuritySchemes("BearerAuth")
+                       .AddHttpAuthentication("BearerAuth", auth =>
+                       {
+                           auth.Token = "YOUR_BEARER_TOKEN";
+                           auth.Description = "Bearer Token";
+                       })
+                       .DisableAgent();
+                });
             }
 
             app.UseHttpsRedirection();
