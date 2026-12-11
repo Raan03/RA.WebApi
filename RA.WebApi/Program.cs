@@ -1,4 +1,6 @@
 
+using Microsoft.EntityFrameworkCore;
+using RA.WebApi.Data;
 using Scalar.AspNetCore;
 using System.Reflection.Metadata;
 
@@ -13,6 +15,18 @@ namespace RA.WebApi
             // Add services to the container.
 
             builder.Services.AddControllers();
+
+            builder.Services.AddDbContext<ApplicationDbContext>(
+                options =>
+                {
+                    options.UseNpgsql(connectionString: builder.Configuration.GetConnectionString("DefaultConnection"));
+
+                    if (builder.Environment.IsDevelopment())
+                    {
+                        options.EnableSensitiveDataLogging();
+                        options.EnableDetailedErrors();
+                    }
+                });
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi("v1", options =>
             {
@@ -34,7 +48,7 @@ namespace RA.WebApi
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
-                app.MapOpenApi("/openapi/v1");
+                app.MapOpenApi("/openapi/v1.json");
 
                 app.MapScalarApiReference();
             }
